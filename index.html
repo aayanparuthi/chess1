@@ -3,402 +3,618 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chess of the Realm</title>
+  <title>Chess — The King's Table</title>
   <style>
     :root {
-      --parchment: #efe0bd;
-      --ink: #342516;
-      --light-square: #e7d4ac;
-      --dark-square: #75543c;
+      color-scheme: dark;
+      --ink: #f3ead8;
+      --muted: #b7ad9c;
+      --gold: #d6ae6b;
+      --dark-square: #654735;
+      --light-square: #ead7ad;
+      --panel: rgba(26, 23, 20, .92);
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      color: var(--ink);
-      background: radial-gradient(ellipse at center, #645038, #31271d 72%);
-      font: 16px Georgia, "Times New Roman", serif;
-    }
-    main {
-      width: min(94vw, 600px);
-      padding: 22px;
-      background: var(--parchment);
-      border: 8px ridge #8b693d;
-      border-radius: 12px;
-      box-shadow: 0 15px 50px #100b07aa;
-      text-align: center;
-    }
-    h1 {
-      margin: 0;
-      color: #563a1e;
-      font-size: clamp(1.7rem, 6vw, 2.5rem);
-      letter-spacing: .04em;
-      text-shadow: 1px 1px #fff3d4;
-    }
-    .ornament { color: #966c2e; margin: 5px 0 10px; }
-    #status { min-height: 1.5em; margin: 8px 0 14px; font-weight: bold; }
-    #board {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      border: 7px ridge #563a1e;
-      border-radius: 5px;
-      overflow: hidden;
-      aspect-ratio: 1;
-    }
-    .square {
-      border: 0;
-      padding: 0;
-      display: grid;
-      place-items: center;
-      aspect-ratio: 1;
-      cursor: pointer;
-      font-size: clamp(26px, 8vw, 58px);
-      line-height: 1;
-      user-select: none;
-    }
-    .light { background: var(--light-square); }
-    .dark { background: var(--dark-square); }
-    .selected { box-shadow: inset 0 0 0 5px #f4c84c; }
-    .legal { position: relative; }
-    .legal::after {
-      content: "";
-      width: 22%;
-      height: 22%;
-      border-radius: 50%;
-      background: #355b38aa;
-      position: absolute;
-    }
-    .piece { position: relative; z-index: 1; }
-    .white-piece {
-      color: #fff7df;
-      text-shadow: 1px 2px 2px #302318, 0 0 2px #302318;
-    }
-    .black-piece { color: #30251d; text-shadow: 0 1px #e4d3ad; }
-    button#reset {
-      margin-top: 15px;
-      padding: 10px 18px;
-      border: 2px solid #6b4c29;
-      border-radius: 6px;
-      color: #fff2d5;
-      background: linear-gradient(#82603b, #51371f);
-      font: bold 1rem Georgia, serif;
-      cursor: pointer;
-    }
-    button#reset:hover { filter: brightness(1.15); }
-    .hint { margin-bottom: 0; color: #695337; font-size: .92rem; }
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 28px 16px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(178, 126, 67, .2), transparent 55%),
+    linear-gradient(135deg, #171513, #30251d 55%, #171513);
+}
+
+.game {
+  width: min(100%, 960px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 22px;
+  align-items: start;
+}
+
+.board-frame {
+  padding: clamp(7px, 1.5vw, 14px);
+  border: 1px solid #b68b53;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #9b7041, #3f2a1c 38%, #8b6237);
+  box-shadow: 0 22px 60px #0009, inset 0 1px 2px #f9d79b88;
+}
+
+#board {
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  overflow: hidden;
+  border: 3px solid #211811;
+  border-radius: 4px;
+  box-shadow: 0 5px 16px #0008;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  cursor: pointer;
+}
+
+.light { background: var(--light-square); }
+.dark { background: var(--dark-square); }
+
+.square.last-move::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(246, 218, 91, .27);
+}
+
+.square.selected::after {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border: 3px solid #f1c75e;
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+.square.target::after {
+  content: "";
+  position: absolute;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgba(22, 19, 16, .32);
+  pointer-events: none;
+}
+
+.square.target:has(.piece)::after {
+  width: 88%;
+  height: 88%;
+  background: transparent;
+  border: 5px solid rgba(195, 59, 43, .68);
+}
+
+.piece {
+  position: relative;
+  z-index: 1;
+  font-family: "DejaVu Sans", "Segoe UI Symbol", "Apple Symbols", serif;
+  font-size: clamp(24px, 7.5vw, 70px);
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-2%);
+  filter: drop-shadow(0 3px 1px #0008);
+}
+
+.piece.white {
+  color: #fff8e9;
+  text-shadow: 0 1px 1px #33271b, 0 0 2px #33271b;
+}
+
+.piece.black {
+  color: #28211b;
+  text-shadow: 0 1px 1px #e6c99488;
+}
+
+.coord {
+  position: absolute;
+  z-index: 2;
+  left: 4px;
+  bottom: 2px;
+  font: 10px/1 Arial, sans-serif;
+  opacity: .76;
+  pointer-events: none;
+}
+
+.light .coord { color: #654735; }
+.dark .coord { color: #ead7ad; }
+
+.side {
+  padding: 20px;
+  border: 1px solid #806342;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 18px 40px #0006;
+}
+
+h1 {
+  margin: 0;
+  color: #f0d39d;
+  font-size: 25px;
+  letter-spacing: .03em;
+}
+
+.subtitle {
+  margin: 5px 0 19px;
+  color: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+}
+
+#status {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  background: #ffffff0a;
+  font-size: 16px;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+button {
+  flex: 1;
+  padding: 10px 9px;
+  color: var(--ink);
+  border: 1px solid #8a6a44;
+  border-radius: 7px;
+  background: linear-gradient(#55402d, #33271e);
+  font: 14px Georgia, serif;
+  cursor: pointer;
+}
+
+button:hover { border-color: #e4bd7b; background: #644b32; }
+button:disabled { opacity: .45; cursor: default; }
+
+h2 {
+  margin: 0 0 8px;
+  color: #e4c487;
+  font-size: 15px;
+  font-weight: normal;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+#history {
+  max-height: 190px;
+  overflow: auto;
+  padding: 9px 10px;
+  border-radius: 6px;
+  background: #0e0d0c88;
+  color: #d8cbb7;
+  font: 13px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.captured {
+  min-height: 27px;
+  color: #cbb99d;
+  font-size: 22px;
+  letter-spacing: 2px;
+}
+
+.note {
+  margin-top: 15px;
+  color: #988e80;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+  body { padding: 12px; }
+  .game {
+    width: min(100%, 560px);
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .side { padding: 15px; }
+  #history { max-height: 110px; }
+  .subtitle { margin-bottom: 12px; }
+}
+
+@media (max-height: 760px) and (min-width: 701px) {
+  body { padding: 12px; }
+  .game { width: min(100%, calc(100vh - 24px)); grid-template-columns: minmax(0, 1fr) 220px; gap: 14px; }
+  .side { padding: 14px; }
+  #history { max-height: 120px; }
+}
+
   </style>
 </head>
 <body>
-<main>
-  <h1>Chess of the Realm</h1>
-  <div class="ornament" aria-hidden="true">✦ ❧ ⚜ ❧ ✦</div>
+  <main class="game">
+    <section class="board-frame" aria-label="Chessboard">
+      <div id="board" role="grid" aria-label="Chess board"></div>
+    </section>
+<aside class="side">
+  <h1>The King's Table</h1>
+  <p class="subtitle">A quiet battle of wit and nerve</p>
   <div id="status" aria-live="polite"></div>
-  <div id="board" role="grid" aria-label="Chess board"></div>
-  <button id="reset">Begin a New Match</button>
-  <p class="hint">Choose a piece, then a highlighted square. Two players, one device.</p>
-</main>
-<script>
-(() => {
-  const icons = {
-    w: { K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙" },
-    b: { K: "♚", Q: "♛", R: "♜", B: "♝", N: "♞", P: "♟" }
-  };
-  const boardEl = document.querySelector("#board");
-  const statusEl = document.querySelector("#status");
-  let board, turn, selected, legal, castling, enPassant, gameOver;
 
-  function freshGame() {
-    board = [
-      "bR","bN","bB","bQ","bK","bB","bN","bR",
-      "bP","bP","bP","bP","bP","bP","bP","bP",
-      null,null,null,null,null,null,null,null,
-      null,null,null,null,null,null,null,null,
-      null,null,null,null,null,null,null,null,
-      null,null,null,null,null,null,null,null,
-      "wP","wP","wP","wP","wP","wP","wP","wP",
-      "wR","wN","wB","wQ","wK","wB","wN","wR"
-    ];
-    turn = "w";
-    selected = null;
-    legal = [];
-    gameOver = false;
-    castling = { wK: true, wQ: true, bK: true, bQ: true };
-    enPassant = null;
-    render();
-  }
+  <div class="buttons">
+    <button id="undo" type="button">↶ Undo</button>
+    <button id="reset" type="button">♜ New game</button>
+  </div>
 
-  const row = i => Math.floor(i / 8);
-  const col = i => i % 8;
-  const inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
-  const at = (r, c) => inside(r, c) ? r * 8 + c : -1;
-  const colorOf = p => p ? p[0] : null;
-  const enemy = (a, b) => b && colorOf(a) !== colorOf(b);
+  <h2>Captured by White</h2>
+  <div id="capturedWhite" class="captured"></div>
+  <h2>Captured by Black</h2>
+  <div id="capturedBlack" class="captured"></div>
 
-  function render() {
-    boardEl.innerHTML = "";
-    for (let i = 0; i < 64; i++) {
-      const sq = document.createElement("button");
-      sq.className = "square " + ((row(i) + col(i)) % 2 ? "dark" : "light");
-      sq.setAttribute("role", "gridcell");
-      sq.setAttribute(
-        "aria-label",
-        `Row ${8-row(i)}, column ${col(i)+1}${board[i] ? ", " + board[i] : ""}`
-      );
-      if (i === selected) sq.classList.add("selected");
-      if (legal.includes(i)) sq.classList.add("legal");
-      if (board[i]) {
-        const piece = document.createElement("span");
-        piece.className = "piece " +
-          (board[i][0] === "w" ? "white-piece" : "black-piece");
-        piece.textContent = icons[board[i][0]][board[i][1]];
-        sq.appendChild(piece);
-      }
-      sq.addEventListener("click", () => clickSquare(i));
-      boardEl.appendChild(sq);
-    }
+  <h2 style="margin-top:16px">Move history</h2>
+  <div id="history" aria-label="Move history">The board is ready.</div>
 
-    if (gameOver) return;
-    const king = board.indexOf(turn + "K");
-    const checked = king >= 0 &&
-      isAttacked(king, turn === "w" ? "b" : "w");
-    const moves = allLegalMoves(turn).length;
+  <p class="note">Two players, one board. Select a piece, then a highlighted square. May the best strategist prevail.</p>
+</aside>
 
-    if (!moves) {
-      gameOver = true;
-      statusEl.textContent = checked
-        ? `${turn === "w" ? "White" : "Black"} is checkmated. ${turn === "w" ? "Black" : "White"} wins the realm!`
-        : "Stalemate — the battle ends in a draw.";
-    } else {
-      statusEl.textContent =
-        `${turn === "w" ? "White" : "Black"} to move${checked ? " — check!" : ""}`;
-    }
-  }
+  </main>
+  <script>
+    "use strict";
 
-  function clickSquare(i) {
-    if (gameOver) return;
-    if (selected !== null && legal.includes(i)) {
-      makeMove(selected, i);
-      selected = null;
-      legal = [];
-      turn = turn === "w" ? "b" : "w";
-      render();
-      return;
-    }
-    if (board[i] && colorOf(board[i]) === turn) {
-      selected = i;
-      legal = legalMoves(i);
-    } else {
-      selected = null;
-      legal = [];
-    }
-    render();
-  }
-
-  function pseudoMoves(i) {
-    const p = board[i];
-    const color = colorOf(p);
-    const type = p[1];
-    const r = row(i);
-    const c = col(i);
-    const out = [];
-
-    const add = (rr, cc) => {
-      const j = at(rr, cc);
-      if (j >= 0 && (!board[j] || enemy(p, board[j]))) out.push(j);
+    const icons = {
+      wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
+      bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
     };
+    const labels = { K: "king", Q: "queen", R: "rook", B: "bishop", N: "knight", P: "pawn" };
+    const files = "abcdefgh";
+    const boardEl = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+    const historyEl = document.getElementById("history");
+    let board, turn, selected, targets, lastMove, history, snapshots, castling, enPassant, gameOver;
 
-    if (type === "P") {
-      const d = color === "w" ? -1 : 1;
-      const start = color === "w" ? 6 : 1;
-      if (inside(r+d, c) && !board[at(r+d, c)]) {
-        out.push(at(r+d, c));
-        if (r === start && !board[at(r+2*d, c)]) out.push(at(r+2*d, c));
-      }
-      for (const dc of [-1, 1]) {
-        const j = at(r+d, c+dc);
-        if (j >= 0 && enemy(p, board[j])) out.push(j);
-        if (j === enPassant) out.push(j);
-      }
-    } else if (type === "N") {
-      for (const [dr, dc] of [
-        [-2,-1],[-2,1],[-1,-2],[-1,2],
-        [1,-2],[1,2],[2,-1],[2,1]
-      ]) add(r+dr, c+dc);
-    } else if (type === "K") {
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          if (dr || dc) add(r+dr, c+dc);
+    function initialState() {
+      board = [
+        "bR","bN","bB","bQ","bK","bB","bN","bR",
+        "bP","bP","bP","bP","bP","bP","bP","bP",
+        null,null,null,null,null,null,null,null,
+        null,null,null,null,null,null,null,null,
+        null,null,null,null,null,null,null,null,
+        null,null,null,null,null,null,null,null,
+        "wP","wP","wP","wP","wP","wP","wP","wP",
+        "wR","wN","wB","wQ","wK","wB","wN","wR"
+      ];
+      turn = "w";
+      selected = null;
+      targets = [];
+      lastMove = null;
+      history = [];
+      snapshots = [];
+      castling = { wK: true, wQ: true, bK: true, bQ: true };
+      enPassant = null;
+      gameOver = false;
+      render();
+    }
+
+    const row = i => Math.floor(i / 8);
+    const col = i => i % 8;
+    const inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+    const colorOf = p => p && p[0];
+    const squareName = i => files[col(i)] + (8 - row(i));
+
+    function render() {
+      boardEl.innerHTML = "";
+      for (let i = 0; i < 64; i++) {
+        const sq = document.createElement("div");
+        sq.className = "square " + ((row(i) + col(i)) % 2 ? "dark" : "light");
+        sq.setAttribute("role", "gridcell");
+        sq.setAttribute("aria-label", squareName(i) + (board[i] ? ", " + colorOf(board[i]) + " " + labels[board[i][1]] : ""));
+        if (selected === i) sq.classList.add("selected");
+        if (targets.includes(i)) sq.classList.add("target");
+        if (lastMove && (lastMove.from === i || lastMove.to === i)) sq.classList.add("last-move");
+
+        if (board[i]) {
+          const piece = document.createElement("span");
+          piece.className = "piece " + (board[i][0] === "w" ? "white" : "black");
+          piece.textContent = icons[board[i]];
+          piece.setAttribute("aria-hidden", "true");
+          sq.appendChild(piece);
         }
+
+        if (col(i) === 0 || row(i) === 7) {
+          const coord = document.createElement("span");
+          coord.className = "coord";
+          coord.textContent = col(i) === 0 ? (8 - row(i)) : files[col(i)];
+          sq.appendChild(coord);
+        }
+
+        sq.addEventListener("click", () => clickSquare(i));
+        boardEl.appendChild(sq);
       }
-      const home = color === "w" ? 60 : 4;
-      const enemyColor = color === "w" ? "b" : "w";
-      if (i === home && !isAttacked(i, enemyColor)) {
-        const kRight = color + "K";
-        const kLeft = color + "Q";
-        if (castling[kRight] && !board[home+1] && !board[home+2] &&
-            board[home+3] === color+"R" &&
-            !isAttacked(home+1, enemyColor) &&
-            !isAttacked(home+2, enemyColor)) out.push(home+2);
-        if (castling[kLeft] && !board[home-1] && !board[home-2] &&
-            !board[home-3] && board[home-4] === color+"R" &&
-            !isAttacked(home-1, enemyColor) &&
-            !isAttacked(home-2, enemyColor)) out.push(home-2);
+
+      updateStatus();
+      updateHistory();
+      document.getElementById("undo").disabled = snapshots.length === 0;
+    }
+
+    function clickSquare(i) {
+      if (gameOver) return;
+
+      if (selected !== null && targets.includes(i)) {
+        makeMove(selected, i);
+        return;
       }
-    } else {
-      const dirs = type === "B"
-        ? [[1,1],[1,-1],[-1,1],[-1,-1]]
-        : type === "R"
-          ? [[1,0],[-1,0],[0,1],[0,-1]]
-          : [[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
-      for (const [dr, dc] of dirs) {
-        let rr = r + dr;
-        let cc = c + dc;
-        while (inside(rr, cc)) {
-          const j = at(rr, cc);
-          if (!board[j]) out.push(j);
-          else {
-            if (enemy(p, board[j])) out.push(j);
+
+      if (board[i] && colorOf(board[i]) === turn) {
+        selected = i;
+        targets = legalMoves(i);
+      } else {
+        selected = null;
+        targets = [];
+      }
+      render();
+    }
+
+    function isAttacked(sq, by) {
+      const r = row(sq), c = col(sq);
+
+      for (const dc of [-1, 1]) {
+        const pr = r + (by === "w" ? 1 : -1);
+        if (inside(pr, c + dc) && board[pr * 8 + c + dc] === by + "P") return true;
+      }
+
+      for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+        const nr = r + dr, nc = c + dc;
+        if (inside(nr, nc) && board[nr * 8 + nc] === by + "N") return true;
+      }
+
+      for (const [dr, dc] of [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]) {
+        let nr = r + dr, nc = c + dc, distance = 1;
+        while (inside(nr, nc)) {
+          const p = board[nr * 8 + nc];
+          if (p) {
+            if (colorOf(p) === by) {
+              const t = p[1];
+              if (distance === 1 && t === "K") return true;
+              if ((dr === 0 || dc === 0) && (t === "R" || t === "Q")) return true;
+              if (dr !== 0 && dc !== 0 && (t === "B" || t === "Q")) return true;
+            }
             break;
           }
-          rr += dr;
-          cc += dc;
+          nr += dr; nc += dc; distance++;
         }
       }
+      return false;
     }
-    return out;
-  }
 
-  function isAttacked(target, byColor) {
-    const tr = row(target);
-    const tc = col(target);
-    for (let i = 0; i < 64; i++) {
+    function inCheck(color) {
+      const king = board.indexOf(color + "K");
+      return king >= 0 && isAttacked(king, color === "w" ? "b" : "w");
+    }
+
+    function pseudoMoves(i) {
       const p = board[i];
-      if (!p || colorOf(p) !== byColor) continue;
-      const r = row(i);
-      const c = col(i);
-      const type = p[1];
+      if (!p) return [];
+      const color = p[0], type = p[1], r = row(i), c = col(i), out = [];
+      const add = (nr, nc) => {
+        if (!inside(nr, nc)) return false;
+        const to = nr * 8 + nc;
+        if (!board[to]) { out.push(to); return true; }
+        if (colorOf(board[to]) !== color && board[to][1] !== "K") out.push(to);
+        return false;
+      };
 
       if (type === "P") {
-        const d = byColor === "w" ? -1 : 1;
-        if (r+d === tr && Math.abs(c-tc) === 1) return true;
-      } else if (type === "N") {
-        if ((Math.abs(r-tr) === 2 && Math.abs(c-tc) === 1) ||
-            (Math.abs(r-tr) === 1 && Math.abs(c-tc) === 2)) return true;
-      } else if (type === "K") {
-        if (Math.max(Math.abs(r-tr), Math.abs(c-tc)) === 1) return true;
-      } else {
-        const diagonal = Math.abs(r-tr) === Math.abs(c-tc);
-        const straight = r === tr || c === tc;
-        if ((type === "B" && !diagonal) ||
-            (type === "R" && !straight) ||
-            (type === "Q" && !diagonal && !straight)) continue;
-
-        const dr = Math.sign(tr-r);
-        const dc = Math.sign(tc-c);
-        let rr = r + dr;
-        let cc = c + dc;
-        let blocked = false;
-
-        while (rr !== tr || cc !== tc) {
-          if (board[at(rr, cc)]) {
-            blocked = true;
-            break;
-          }
-          rr += dr;
-          cc += dc;
+        const step = color === "w" ? -1 : 1;
+        const start = color === "w" ? 6 : 1;
+        const nr = r + step;
+        if (inside(nr, c) && !board[nr * 8 + c]) {
+          out.push(nr * 8 + c);
+          const two = r + step * 2;
+          if (r === start && !board[two * 8 + c]) out.push(two * 8 + c);
         }
-        if (!blocked) return true;
+        for (const dc of [-1, 1]) {
+          const nc = c + dc;
+          if (!inside(nr, nc)) continue;
+          const to = nr * 8 + nc;
+          if (board[to] && colorOf(board[to]) !== color && board[to][1] !== "K") out.push(to);
+          if (enPassant === to) out.push(to);
+        }
+      } else if (type === "N") {
+        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) add(r + dr, c + dc);
+      } else if (type === "K") {
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          if (dr || dc) add(r + dr, c + dc);
+        }
+        const home = color === "w" ? 60 : 4;
+        const enemy = color === "w" ? "b" : "w";
+        if (i === home && !inCheck(color)) {
+          const kingSide = color + "K", queenSide = color + "Q";
+          if (castling[kingSide] && !board[home + 1] && !board[home + 2] &&
+              board[home + 3] === color + "R" &&
+              !isAttacked(home + 1, enemy) && !isAttacked(home + 2, enemy)) out.push(home + 2);
+          if (castling[queenSide] && !board[home - 1] && !board[home - 2] && !board[home - 3] &&
+              board[home - 4] === color + "R" &&
+              !isAttacked(home - 1, enemy) && !isAttacked(home - 2, enemy)) out.push(home - 2);
+        }
+      } else {
+        const dirs = type === "B" ? [[-1,-1],[-1,1],[1,-1],[1,1]]
+          : type === "R" ? [[-1,0],[1,0],[0,-1],[0,1]]
+          : [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (inside(nr, nc)) {
+            if (!add(nr, nc)) break;
+            nr += dr; nc += dc;
+          }
+        }
+      }
+      return out;
+    }
+
+    function snapshot() {
+      return {
+        board: board.slice(), turn, lastMove: lastMove && { ...lastMove },
+        castling: { ...castling }, enPassant,
+        history: history.slice(), gameOver
+      };
+    }
+
+    function restore(s) {
+      board = s.board.slice();
+      turn = s.turn;
+      lastMove = s.lastMove && { ...s.lastMove };
+      castling = { ...s.castling };
+      enPassant = s.enPassant;
+      history = s.history.slice();
+      gameOver = s.gameOver;
+      selected = null;
+      targets = [];
+    }
+
+    function legalMoves(i) {
+      return pseudoMoves(i).filter(to => {
+        const old = snapshot();
+        applyMove(i, to, "Q");
+        const king = board.indexOf(turn + "K");
+        const safe = king >= 0 && !isAttacked(king, turn === "w" ? "b" : "w");
+        restore(old);
+        return safe;
+      });
+    }
+
+    function applyMove(from, to, promotion = "Q") {
+      const p = board[from], color = p[0], type = p[1];
+      const captured = board[to];
+      board[to] = p;
+      board[from] = null;
+
+      if (type === "P" && to === enPassant && !captured) {
+        board[to + (color === "w" ? 8 : -8)] = null;
+      }
+
+      if (type === "K" && Math.abs(to - from) === 2) {
+        if (to > from) {
+          board[from + 1] = board[from + 3];
+          board[from + 3] = null;
+        } else {
+          board[from - 1] = board[from - 4];
+          board[from - 4] = null;
+        }
+      }
+
+      if (type === "K") {
+        castling[color + "K"] = false;
+        castling[color + "Q"] = false;
+      }
+      if (from === 63 || to === 63) castling.wK = false;
+      if (from === 56 || to === 56) castling.wQ = false;
+      if (from === 7 || to === 7) castling.bK = false;
+      if (from === 0 || to === 0) castling.bQ = false;
+
+      enPassant = type === "P" && Math.abs(to - from) === 16 ? (from + to) / 2 : null;
+
+      if (type === "P" && (row(to) === 0 || row(to) === 7)) {
+        board[to] = color + promotion;
+      }
+      return captured;
+    }
+
+    function moveNotation(piece, from, to, captured, promotion) {
+      if (piece[1] === "K" && Math.abs(to - from) === 2) return to > from ? "O-O" : "O-O-O";
+      const prefix = piece[1] === "P" ? "" : piece[1];
+      return prefix + (captured ? "x" : "") + squareName(to) + (promotion ? "=" + promotion : "");
+    }
+
+    function makeMove(from, to) {
+      snapshots.push(snapshot());
+      const piece = board[from];
+      const captured = board[to] || (piece[1] === "P" && to === enPassant
+        ? board[to + (piece[0] === "w" ? 8 : -8)] : null);
+      let promotion = "Q";
+
+      if (piece[1] === "P" && (row(to) === 0 || row(to) === 7)) {
+        const answer = prompt("Promote pawn to Q, R, B, or N:", "Q");
+        promotion = (answer || "Q").toUpperCase();
+        if (!["Q", "R", "B", "N"].includes(promotion)) promotion = "Q";
+      }
+
+      const notation = moveNotation(piece, from, to, captured, promotion);
+      applyMove(from, to, promotion);
+      lastMove = { from, to };
+      turn = turn === "w" ? "b" : "w";
+
+      const checked = inCheck(turn);
+      const hasMove = board.some((p, i) => p && p[0] === turn && legalMoves(i).length > 0);
+      if (!hasMove) {
+        gameOver = true;
+        history.push(notation + (checked ? "#" : " ½–½"));
+      } else {
+        history.push(notation + (checked ? "+" : ""));
+      }
+
+      selected = null;
+      targets = [];
+      render();
+    }
+
+    function updateStatus() {
+      const side = turn === "w" ? "White" : "Black";
+      if (gameOver) {
+        statusEl.textContent = inCheck(turn) ? "Checkmate. " + (turn === "w" ? "Black" : "White") + " wins!" : "No legal moves. Draw.";
+      } else {
+        statusEl.textContent = side + " to move" + (inCheck(turn) ? " — Check!" : "");
       }
     }
-    return false;
-  }
 
-  function snapshot() {
-    return {
-      board: board.slice(),
-      castling: {...castling},
-      enPassant
-    };
-  }
+    function updateHistory() {
+      historyEl.textContent = history.length
+        ? history.map((m, i) => (i % 2 === 0 ? Math.floor(i / 2) + 1 + ". " : "") + m).join(" ")
+        : "The board is ready.";
+      historyEl.scrollTop = historyEl.scrollHeight;
 
-  function restore(s) {
-    board = s.board;
-    castling = s.castling;
-    enPassant = s.enPassant;
-  }
-
-  function applyMove(from, to) {
-    const p = board[from];
-    const color = colorOf(p);
-    const type = p[1];
-    const captured = board[to];
-    const previousEnPassant = enPassant;
-    enPassant = null;
-
-    if (type === "P" && Math.abs(to-from) === 16) {
-      enPassant = (from+to)/2;
-    }
-    if (type === "P" && to === previousEnPassant && !captured) {
-      board[to + (color === "w" ? 8 : -8)] = null;
+      const takenByWhite = [];
+      const takenByBlack = [];
+      for (const s of snapshots) {
+        const before = s.board;
+        const afterIndex = snapshots.indexOf(s) + 1;
+        if (afterIndex >= snapshots.length) continue;
+        const after = snapshots[afterIndex].board;
+        for (let i = 0; i < 64; i++) {
+          if (before[i] && !after[i] && before[i][0] !== s.turn) {
+            (s.turn === "w" ? takenByWhite : takenByBlack).push(icons[before[i]]);
+          }
+        }
+      }
+      document.getElementById("capturedWhite").textContent = takenByWhite.join(" ");
+      document.getElementById("capturedBlack").textContent = takenByBlack.join(" ");
     }
 
-    board[to] = p;
-    board[from] = null;
-
-    if (type === "K" && Math.abs(to-from) === 2) {
-      const rookFrom = to > from ? from+3 : from-4;
-      const rookTo = to > from ? from+1 : from-1;
-      board[rookTo] = board[rookFrom];
-      board[rookFrom] = null;
-    }
-
-    if (p === "wK") { castling.wK = false; castling.wQ = false; }
-    if (p === "bK") { castling.bK = false; castling.bQ = false; }
-    if (from === 63 || to === 63) castling.wK = false;
-    if (from === 56 || to === 56) castling.wQ = false;
-    if (from === 7 || to === 7) castling.bK = false;
-    if (from === 0 || to === 0) castling.bQ = false;
-
-    if (type === "P" && (row(to) === 0 || row(to) === 7)) {
-      const choice = (prompt("Promote pawn to Q, R, B, or N:", "Q") || "Q").toUpperCase();
-      board[to] = color + (["Q", "R", "B", "N"].includes(choice) ? choice : "Q");
-    }
-  }
-
-  function legalMoves(i) {
-    return pseudoMoves(i).filter(to => {
-      const old = snapshot();
-      applyMove(i, to);
-      const king = board.indexOf(turn + "K");
-      const safe = king >= 0 &&
-        !isAttacked(king, turn === "w" ? "b" : "w");
-      restore(old);
-      return safe;
+    document.getElementById("undo").addEventListener("click", () => {
+      if (!snapshots.length) return;
+      restore(snapshots.pop());
+      render();
     });
-  }
 
-  function allLegalMoves(color) {
-    const oldTurn = turn;
-    turn = color;
-    const moves = [];
-    for (let i = 0; i < 64; i++) {
-      if (board[i] && colorOf(board[i]) === color) {
-        for (const to of legalMoves(i)) moves.push([i, to]);
-      }
-    }
-    turn = oldTurn;
-    return moves;
-  }
+    document.getElementById("reset").addEventListener("click", () => {
+      if (history.length && !confirm("Start a new game? The current game will be cleared.")) return;
+      initialState();
+    });
 
-  function makeMove(from, to) {
-    applyMove(from, to);
-  }
-
-  document.querySelector("#reset").addEventListener("click", freshGame);
-  freshGame();
-})();
-</script>
+    initialState();
+  </script>
 </body>
 </html>
